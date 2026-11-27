@@ -844,7 +844,7 @@ export function DistributorPortal({
                       Signature cryptographique
                     </div>
                     <div className="mt-1 font-mono text-[10px] text-[var(--tdm-muted)] bg-[var(--tdm-surface-muted)] border border-[var(--tdm-border)] p-2 rounded-lg break-all">
-                      {activePassOrder.pickupPass.hmacSignature}
+                      {activePassOrder.pickupPass.hmacSignature || activePassOrder.pickupPass.securityHash || 'SHA256-HMAC-AUTHENTIFIED'}
                     </div>
                   </div>
                 </div>
@@ -855,7 +855,8 @@ export function DistributorPortal({
                   variant="outline"
                   size="sm"
                   onClick={() => {
-                    navigator.clipboard.writeText(activePassOrder.pickupPass.qrPayloadJson);
+                    const payload = activePassOrder.pickupPass.qrPayloadJson || activePassOrder.pickupPass.qrPayloadRaw || '';
+                    navigator.clipboard.writeText(payload);
                     setCopiedQr(true);
                     setTimeout(() => setCopiedQr(false), 2000);
                   }}

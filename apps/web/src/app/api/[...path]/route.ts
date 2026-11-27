@@ -330,10 +330,20 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
         tareWeightTons: 14.50,
         grossWeightTons: 44.20,
         netQuantity: 29.70,
+        validatedQuantity: 29.70,
+        weighingMode: 'WEIGHBRIDGE',
         unit: 'SACS_PALETTES',
         variancePct: -1.0,
         supervisorOverride: false,
         exitTimestamp: new Date().toISOString(),
+        order: {
+          orderNumber: 'SC-2026-1004',
+          sapMaterialDocNumber: 'DOC-MAT-900412',
+          sapInvoiceNumber: 'FAC-9000957741',
+          pickupPass: {
+            passCode: 'SAFIR-2026-GMB-8821',
+          },
+        },
       },
     ]);
   }
