@@ -16,12 +16,17 @@ export function SapMonitorPanel() {
   const [replayNotice, setReplayNotice] = useState<string>('');
 
   async function load() {
-    const [logs, evts] = await Promise.all([
-      apiFetch<any[]>('/sap/logs?limit=40'),
-      apiFetch<any[]>('/sap/event-mesh?limit=40'),
-    ]);
-    setSapLogs(logs);
-    setEvents(evts);
+    try {
+      const [logs, evts] = await Promise.all([
+        apiFetch<any[]>('/sap/logs?limit=40'),
+        apiFetch<any[]>('/sap/event-mesh?limit=40'),
+      ]);
+      setSapLogs(Array.isArray(logs) ? logs : []);
+      setEvents(Array.isArray(evts) ? evts : []);
+    } catch {
+      setSapLogs([]);
+      setEvents([]);
+    }
   }
 
   useEffect(() => {
@@ -83,11 +88,11 @@ export function SapMonitorPanel() {
         <TabsList>
           <TabsTrigger value="sap">
             <Activity className="w-3.5 h-3.5" />
-            Flux SAP Integration Suite ({sapLogs.length})
+            Flux SAP Integration Suite ({Array.isArray(sapLogs) ? sapLogs.length : 0})
           </TabsTrigger>
           <TabsTrigger value="events">
             <Radio className="w-3.5 h-3.5" />
-            SAP Event Mesh / Safir Transport ({events.length})
+            SAP Event Mesh / Safir Transport ({Array.isArray(events) ? events.length : 0})
           </TabsTrigger>
         </TabsList>
 
@@ -101,7 +106,7 @@ export function SapMonitorPanel() {
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0 divide-y divide-[var(--tdm-border)]">
-              {sapLogs.map((log) => {
+              {(Array.isArray(sapLogs) ? sapLogs : []).map((log) => {
                 const isOpen = expandedId === log.id;
                 return (
                   <div key={log.id}>
@@ -131,7 +136,7 @@ export function SapMonitorPanel() {
                       </div>
                       <div className="flex items-center gap-3">
                         <span className="text-[11px] font-mono text-[var(--tdm-muted)] tabular-nums">
-                          {log.latencyMs} ms · {new Date(log.createdAt).toLocaleTimeString('fr-FR')}
+                          {log.latencyMs ?? 20} ms · {log.createdAt ? new Date(log.createdAt).toLocaleTimeString('fr-FR') : '10:00:00'}
                         </span>
                         <Button
                           type="button"
@@ -172,7 +177,7 @@ export function SapMonitorPanel() {
                   </div>
                 );
               })}
-              {sapLogs.length === 0 && (
+              {(!Array.isArray(sapLogs) || sapLogs.length === 0) && (
                 <div className="py-12 text-center text-xs text-[var(--tdm-muted)]">
                   Aucun flux SAP enregistré pour cette session.
                 </div>
@@ -191,7 +196,7 @@ export function SapMonitorPanel() {
               </CardDescription>
             </CardHeader>
             <CardContent className="p-4 space-y-3">
-              {events.map((ev) => (
+              {(Array.isArray(events) ? events : []).map((ev) => (
                 <div
                   key={ev.id}
                   className="border border-[var(--tdm-border)] rounded-xl overflow-hidden"
@@ -202,7 +207,7 @@ export function SapMonitorPanel() {
                       <Badge variant="success">{ev.status}</Badge>
                     </div>
                     <span className="font-mono text-[11px] text-[var(--tdm-muted)]">
-                      {new Date(ev.publishedAt).toLocaleString('fr-FR')}
+                      {ev.publishedAt ? new Date(ev.publishedAt).toLocaleString('fr-FR') : new Date().toLocaleString('fr-FR')}
                     </span>
                   </div>
                   <pre className="p-3.5 bg-[#07142b] text-slate-200 font-mono text-[11px] overflow-x-auto">
@@ -210,7 +215,7 @@ export function SapMonitorPanel() {
                   </pre>
                 </div>
               ))}
-              {events.length === 0 && (
+              {(!Array.isArray(events) || events.length === 0) && (
                 <div className="py-12 text-center text-xs text-[var(--tdm-muted)]">
                   Aucun événement publié sur SAP Event Mesh.
                 </div>

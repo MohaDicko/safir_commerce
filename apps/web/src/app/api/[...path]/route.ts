@@ -2,6 +2,201 @@ import { NextRequest, NextResponse } from 'next/server';
 import crypto from 'crypto';
 
 // In-memory state for standalone Vercel demo
+const mockSites = [
+  {
+    id: 'site-gmb',
+    code: 'GMB-BKO',
+    name: 'Grands Moulins de Bamako (Minoterie)',
+    sapErpType: 'S4HANA',
+    sapPlantCode: 'PL-1010',
+    sapCompanyCode: 'ML10',
+    sapSalesOrg: 'SO-1000',
+    sapIntegrationMode: 'LIVE_MOCK',
+    sapEndpointUrl: 'https://s4hana.safir.cloud/sap/opu/odata4/sap/api_salesorder/srvd_a2x/sap/salesorder/0001',
+    weighingTolerancePct: 3.0,
+  },
+  {
+    id: 'site-cimal',
+    code: 'CIMAL-DIA',
+    name: 'Cimenteries du Mali (CIMAL)',
+    sapErpType: 'S4HANA',
+    sapPlantCode: 'PL-2010',
+    sapCompanyCode: 'ML20',
+    sapSalesOrg: 'SO-2000',
+    sapIntegrationMode: 'LIVE_MOCK',
+    sapEndpointUrl: 'https://s4hana.safir.cloud/sap/opu/odata4/sap/api_salesorder/srvd_a2x/sap/salesorder/0001',
+    weighingTolerancePct: 2.5,
+  },
+  {
+    id: 'site-dpk',
+    code: 'DPK-KLK',
+    name: 'Dépôt Pétrolier de Koulikoro',
+    sapErpType: 'SAP_B1',
+    sapPlantCode: 'PL-3010',
+    sapCompanyCode: 'ML30',
+    sapSalesOrg: 'SO-3000',
+    sapIntegrationMode: 'LIVE_MOCK',
+    sapEndpointUrl: 'https://sapb1.safir.cloud:50000/b1s/v2',
+    weighingTolerancePct: 1.5,
+  },
+];
+
+const mockSapLogs = [
+  {
+    id: 'sap-log-1',
+    flowName: 'CreateSalesOrder_In',
+    sapErpType: 'S4HANA',
+    exchangeMode: 'SYNCHRONOUS',
+    executionMode: 'ODATA_V4',
+    status: 'SUCCESS',
+    replayCount: 0,
+    latencyMs: 34,
+    createdAt: new Date(Date.now() - 1000 * 60 * 12).toISOString(),
+    endpoint: '/sap/opu/odata4/sap/api_salesorder/srvd_a2x/sap/salesorder/0001/SalesOrder',
+    request: {
+      SalesOrderType: 'OR',
+      SalesOrganization: 'SO-1000',
+      DistributionChannel: '10',
+      OrganizationDivision: '00',
+      SoldToParty: 'BP-100450',
+      PurchaseOrderByCustomer: 'SC-2026-1004',
+      to_Item: [
+        {
+          Material: 'GMB-FAR-T55-SAC',
+          RequestedQuantity: '20',
+          RequestedQuantityUnit: 'SAC',
+        },
+      ],
+    },
+    response: {
+      SalesOrder: '400657695',
+      TotalNetAmount: '7560000',
+      TransactionCurrency: 'XOF',
+      OverallDeliveryStatus: 'A',
+    },
+  },
+  {
+    id: 'sap-log-2',
+    flowName: 'PostGoodsIssue_Out',
+    sapErpType: 'S4HANA',
+    exchangeMode: 'SYNCHRONOUS',
+    executionMode: 'ODATA_V4',
+    status: 'SUCCESS',
+    replayCount: 0,
+    latencyMs: 22,
+    createdAt: new Date(Date.now() - 1000 * 60 * 45).toISOString(),
+    endpoint: '/sap/opu/odata4/sap/api_outbound_delivery/srvd_a2x/sap/outbounddelivery/0001/PostGoodsIssue',
+    request: {
+      DeliveryDocument: '800412903',
+      ActualGoodsMovementDate: '2026-11-27',
+      PostingDate: '2026-11-27',
+    },
+    response: {
+      MaterialDocument: '900412903',
+      MaterialDocumentYear: '2026',
+      Status: 'POSTED',
+      AccountingDocument: '9000957741',
+    },
+  },
+  {
+    id: 'sap-log-3',
+    flowName: 'CreditCheck_BP_In',
+    sapErpType: 'S4HANA',
+    exchangeMode: 'SYNCHRONOUS',
+    executionMode: 'ODATA_V4',
+    status: 'SUCCESS',
+    replayCount: 0,
+    latencyMs: 14,
+    createdAt: new Date(Date.now() - 1000 * 60 * 65).toISOString(),
+    endpoint: '/sap/opu/odata4/sap/api_business_partner/srvd_a2x/sap/businesspartner/0001/A_CreditProfile',
+    request: {
+      BusinessPartner: 'BP-100450',
+      CreditSegment: 'CS-0001',
+    },
+    response: {
+      CreditLimitAmount: '120000000',
+      CreditExposureAmount: '38450000',
+      Currency: 'XOF',
+      CreditCheckStatus: 'PASSED',
+    },
+  },
+  {
+    id: 'sap-log-4',
+    flowName: 'B1_DeliveryNotes_Post',
+    sapErpType: 'SAP_B1',
+    exchangeMode: 'SYNCHRONOUS',
+    executionMode: 'SERVICE_LAYER',
+    status: 'SUCCESS',
+    replayCount: 0,
+    latencyMs: 41,
+    createdAt: new Date(Date.now() - 1000 * 60 * 120).toISOString(),
+    endpoint: 'https://sapb1.safir.cloud:50000/b1s/v2/DeliveryNotes',
+    request: {
+      CardCode: 'C100450',
+      DocDate: '2026-11-27',
+      DocumentLines: [
+        {
+          ItemCode: 'DPK-GO-VRAC',
+          Quantity: 30000,
+          WarehouseCode: 'WH-01',
+        },
+      ],
+    },
+    response: {
+      DocEntry: 98412,
+      DocNum: 50412,
+      DocTotal: 21300000,
+      DocStatus: 'bost_Close',
+    },
+  },
+];
+
+const mockEvents = [
+  {
+    id: 'evt-mesh-1',
+    eventType: 'SafirCommerce.Order.TransportRequired',
+    status: 'PUBLISHED',
+    publishedAt: new Date(Date.now() - 1000 * 60 * 10).toISOString(),
+    payload: {
+      topic: 'safir/logistics/transport-required',
+      orderNumber: 'SC-2026-1004',
+      siteCode: 'GMB-BKO',
+      truckPlate: 'ML-4821-MD',
+      driverName: 'Sékou TRAORÉ',
+      targetQuantity: 20,
+      unit: 'SACS_PALETTES',
+      carrier: 'Flotte Propre SOCIM',
+      requiresEscort: false,
+    },
+  },
+  {
+    id: 'evt-mesh-2',
+    eventType: 'SafirCommerce.Order.PickupPassIssued',
+    status: 'ACKNOWLEDGED',
+    publishedAt: new Date(Date.now() - 1000 * 60 * 15).toISOString(),
+    payload: {
+      topic: 'safir/pickup/pass-issued',
+      orderNumber: 'SC-2026-1004',
+      passCode: 'SAFIR-2026-GMB-8821',
+      securityHash: 'a89c2041ef942d904b771e8432a901f4c107e3240b9201a4e12c6f108d927a41',
+      expiresAt: '2026-11-28T18:00:00Z',
+    },
+  },
+  {
+    id: 'evt-mesh-3',
+    eventType: 'Sap.S4Hana.PostGoodsIssue.Created',
+    status: 'ACKNOWLEDGED',
+    publishedAt: new Date(Date.now() - 1000 * 60 * 44).toISOString(),
+    payload: {
+      topic: 'sap/s4/pgi/posted',
+      deliveryDocument: '800412903',
+      sapMaterialDoc: 'DOC-MAT-900412',
+      sapInvoiceNumber: 'FAC-9000957741',
+      pgiTimestamp: '2026-11-27T10:14:00Z',
+    },
+  },
+];
+
 let mockOrders: any[] = [
   {
     id: 'ord-1004',
@@ -269,33 +464,49 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
   }
 
   // 2. Orders & Products
-  if (endpoint === 'orders/my-orders') {
+  if (endpoint === 'orders/my-orders' || endpoint === 'orders') {
     return NextResponse.json(mockOrders);
   }
   if (endpoint === 'orders/products') {
     return NextResponse.json(mockProducts);
   }
 
-  // 3. Admin Overview
-  if (endpoint.startsWith('admin/overview')) {
+  // 3. SAP Logs & Event Mesh
+  if (endpoint === 'sap/logs') {
+    return NextResponse.json(mockSapLogs);
+  }
+  if (endpoint === 'sap/event-mesh') {
+    return NextResponse.json(mockEvents);
+  }
+
+  // 4. Catalog Sites & Admin Overviews
+  if (endpoint === 'catalog/sites') {
+    return NextResponse.json(mockSites);
+  }
+  if (endpoint.startsWith('catalog/admin/site-overview') || endpoint.startsWith('admin/overview')) {
     return NextResponse.json({
-      site: {
-        id: 'site-gmb',
-        code: 'GMB-BKO',
-        name: 'Grands Moulins de Bamako',
-        weighingTolerancePct: 3.0,
-        sapErpType: 'S4HANA',
-        sapIntegrationMode: 'LIVE_MOCK',
-      },
+      site: mockSites[0],
       distributors: [
-        { id: 'dist-1', legalName: 'SOCIM Mali Distribution SARL', sapBusinessPartnerCode: 'BP-100450' },
-        { id: 'dist-2', legalName: 'Bamako Négoce & Matériaux', sapBusinessPartnerCode: 'BP-100451' },
+        { id: 'dist-socim', legalName: 'SOCIM Mali Distribution SARL', sapBusinessPartnerCode: 'BP-100450', isAuthorized: true },
+        { id: 'dist-bko', legalName: 'Bamako Négoce & Matériaux', sapBusinessPartnerCode: 'BP-100451', isAuthorized: true },
+        { id: 'dist-sahel', legalName: 'Sahel Énergie & Logistique SARL', sapBusinessPartnerCode: 'BP-100452', isAuthorized: false },
       ],
       quotas: [
-        { id: 'q-1', periodMonth: '2026-11', allocatedQuantity: 300, consumedQuantity: 245, unit: 'VRAC_TONNES' },
+        { id: 'q-1', distributorId: 'dist-socim', productId: 'prod-gmb-t55', periodMonth: '2026-11', allocatedQuantity: 300, consumedQuantity: 245, unit: 'SACS_PALETTES' },
       ],
-      daeEngine: { backend: 'REDIS_DISTRIBUTED_MUTEX' },
+      products: mockProducts,
+      daeEngine: { backend: 'REDIS_DISTRIBUTED_MUTEX', activeLocks: 0 },
       orders: mockOrders,
+    });
+  }
+  if (endpoint.startsWith('catalog/admin/analytics')) {
+    return NextResponse.json({
+      totalOrders: 142,
+      totalTons: 4210.5,
+      totalAmountXof: 1591580000,
+      creditApprovalsPending: 1,
+      averagePgiLatencyMs: 28,
+      slaRatePct: 99.8,
     });
   }
 
@@ -469,5 +680,36 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pat
     });
   }
 
+  // SAP Logs Replay
+  if (endpoint.startsWith('sap/logs/') && endpoint.endsWith('/replay')) {
+    return NextResponse.json({
+      replayCount: 1,
+      replayedResult: {
+        erpType: 'S4HANA',
+        flowName: 'PostGoodsIssue_Out',
+        httpStatusCode: 201,
+        sapDeliveryDoc: '800492104',
+        status: 'SUCCESS',
+      },
+    });
+  }
+
+  // Admin Authorizations & Quotas & Financial Approvals
+  if (endpoint === 'catalog/admin/authorizations') {
+    return NextResponse.json({ success: true, message: 'Habilitation mise à jour avec succès' });
+  }
+  if (endpoint === 'catalog/admin/quotas') {
+    return NextResponse.json({ success: true, message: 'Quota DAE enregistré' });
+  }
+  if (endpoint.startsWith('orders/') && (endpoint.includes('approve-financial') || endpoint.includes('reject'))) {
+    return NextResponse.json({ success: true, message: 'Action financière appliquée' });
+  }
+
   return NextResponse.json({ success: true });
+}
+
+export async function PATCH(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
+  const { path } = await params;
+  const endpoint = path.join('/');
+  return NextResponse.json({ success: true, message: 'Paramètres enregistrés avec succès' });
 }

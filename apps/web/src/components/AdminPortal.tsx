@@ -64,36 +64,41 @@ export function AdminPortal({
   const [notice, setNotice] = useState('');
 
   async function loadAll(siteIdOverride?: string) {
-    const allSites = await apiFetch<any[]>('/catalog/sites');
-    setSites(allSites);
-    const activeId = siteIdOverride || selectedSiteId || allSites[0]?.id;
-    if (!activeId) return;
-    setSelectedSiteId(activeId);
+    try {
+      const allSites = await apiFetch<any[]>('/catalog/sites');
+      const safeSites = Array.isArray(allSites) ? allSites : [];
+      setSites(safeSites);
+      const activeId = siteIdOverride || selectedSiteId || safeSites[0]?.id;
+      if (!activeId) return;
+      setSelectedSiteId(activeId);
 
-    const [ov, an, ords] = await Promise.all([
-      apiFetch<any>(`/catalog/admin/site-overview?siteId=${activeId}`),
-      apiFetch<any>(`/catalog/admin/analytics?siteId=${activeId}`),
-      apiFetch<any[]>(`/orders?siteId=${activeId}`),
-    ]);
-    setOverview(ov);
-    setAnalytics(an);
-    setOrders(ords);
-    if (ov.site) {
-      setSapForm({
-        sapErpType: ov.site.sapErpType,
-        sapIntegrationMode: ov.site.sapIntegrationMode,
-        sapEndpointUrl: ov.site.sapEndpointUrl || '',
-        sapPlantCode: ov.site.sapPlantCode,
-        sapCompanyCode: ov.site.sapCompanyCode,
-        weighingTolerancePct: ov.site.weighingTolerancePct ?? 3.0,
-      });
-    }
-    if (!quotaForm.distributorId && ov.distributors?.[0]) {
-      setQuotaForm((f) => ({
-        ...f,
-        distributorId: ov.distributors[0].id,
-        productId: ov.products?.[0]?.id || '',
-      }));
+      const [ov, an, ords] = await Promise.all([
+        apiFetch<any>(`/catalog/admin/site-overview?siteId=${activeId}`).catch(() => null),
+        apiFetch<any>(`/catalog/admin/analytics?siteId=${activeId}`).catch(() => null),
+        apiFetch<any[]>(`/orders?siteId=${activeId}`).catch(() => []),
+      ]);
+      if (ov) setOverview(ov);
+      if (an) setAnalytics(an);
+      if (Array.isArray(ords)) setOrders(ords);
+      if (ov?.site) {
+        setSapForm({
+          sapErpType: ov.site.sapErpType || 'S4HANA',
+          sapIntegrationMode: ov.site.sapIntegrationMode || 'LIVE_MOCK',
+          sapEndpointUrl: ov.site.sapEndpointUrl || '',
+          sapPlantCode: ov.site.sapPlantCode || 'PL-1010',
+          sapCompanyCode: ov.site.sapCompanyCode || 'ML10',
+          weighingTolerancePct: ov.site.weighingTolerancePct ?? 3.0,
+        });
+      }
+      if (!quotaForm.distributorId && ov?.distributors?.[0]) {
+        setQuotaForm((f) => ({
+          ...f,
+          distributorId: ov.distributors[0].id,
+          productId: ov.products?.[0]?.id || '',
+        }));
+      }
+    } catch (err) {
+      console.error('Erreur chargement portail administration:', err);
     }
   }
 
