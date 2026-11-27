@@ -1,0 +1,24 @@
+{
+  "name": "safir-commerce",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Safir Commerce — Plateforme B2B d'Orchestration Industrielle, Vente en Gros & Automatisation des Guérites Usines (SAP S/4HANA & SAP B1)",
+  "workspaces": [
+    "packages/shared",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n API,WEB -c cyan,green \"npm run dev --workspace=@safir/api\" \"npm run dev --workspace=@safir/web\"",
+    "dev:api": "npm run dev --workspace=@safir/api",
+    "dev:web": "npm run dev --workspace=@safir/web",
+    "build": "npm run build --workspace=@safir/shared && npm run build --workspace=@safir/api && npm run build --workspace=@safir/web",
+    "build:web": "npm run build --workspace=@safir/shared && npm run build --workspace=@safir/web",
+    "db:push": "npm run db:push --workspace=@safir/api",
+    "db:seed": "npm run db:seed --workspace=@safir/api",
+    "setup": "npm run build --workspace=@safir/shared && npm run db:push && npm run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

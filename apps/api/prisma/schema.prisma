@@ -1,0 +1,297 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// 1. MULTI-TENANT INDUSTRIAL SITES & SAP ERP CONFIGURATION
+// ============================================================================
+model IndustrialSite {
+  id                  String   @id @default(cuid())
+  code                String   @unique // ex: GMB-BKO, CIMAL-DIA, DPK-KLK
+  name                String
+  type                String   // MINOTERIE | CIMENTERIE | DEPOT_PETROLIER
+  city                String
+  country             String   @default("Mali")
+  sapErpType          String   @default("S4HANA") // S4HANA | SAP_B1
+  sapPlantCode        String   // Code division SAP (ex: ML01, 1000)
+  sapSalesOrg         String   @default("ML01")
+  sapCompanyCode      String   @default("SAFIR_ML")
+  sapIntegrationMode  String   @default("MOCK") // MOCK | LIVE
+  sapEndpointUrl      String?
+  weighingTolerancePct Float   @default(3.0) // Tolérance anti-fraude guérite (± %)
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  users          User[]
+  products       Product[]
+  authorizations SiteDistributorAuthorization[]
+  contractPrices ContractPrice[]
+  quotas         QuotaAllocation[]
+  orders         Order[]
+  gateEvents     GateValidation[]
+}
+
+// ============================================================================
+// 2. B2B DISTRIBUTORS & LEGAL ENTITIES
+// ============================================================================
+model Distributor {
+  id                     String   @id @default(cuid())
+  code                   String   @unique // ex: DIST-SOCIM, DIST-MALI-NEGOCE
+  legalName              String
+  taxId                  String   // NIF / RCCM Mali
+  city                   String
+  phone                  String
+  email                  String
+  sapBusinessPartnerCode String   // Code BP SAP S/4HANA ou CardCode SAP B1
+  defaultCreditLimit     Float    @default(50000000) // XOF (FCFA) — utilisé en mode MOCK
+  mockCurrentExposure    Float    @default(12000000) // Encours simulé SAP
+  mockValidatedDeposits  Float    @default(5000000)  // Acomptes validés SAP
+  isActive               Boolean  @default(true)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  users          User[]
+  authorizations SiteDistributorAuthorization[]
+  contractPrices ContractPrice[]
+  quotas         QuotaAllocation[]
+  orders         Order[]
+}
+
+// ============================================================================
+// 3. RBAC / ABAC USERS (OAuth 2.0 / OIDC / SAP IAS READY)
+// ============================================================================
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  fullName      String
+  role          String   // ADMIN_USINE | DISTRIBUTEUR | AGENT_GUERITE
+  sapIasSub     String?  @unique // Subject OIDC SAP IAS
+  siteId        String?  // Multi-tenant scope pour ADMIN_USINE & AGENT_GUERITE
+  distributorId String?  // Scope entité juridique pour DISTRIBUTEUR
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  site        IndustrialSite? @relation(fields: [siteId], references: [id])
+  distributor Distributor?    @relation(fields: [distributorId], references: [id])
+  orders      Order[]         @relation("OrderCreatedBy")
+  gateChecks  GateValidation[]
+}
+
+// ============================================================================
+// 4. HABILITATIONS USINE-DISTRIBUTEUR & CATALOGUES MULTI-CONDITIONNEMENT
+// ============================================================================
+model SiteDistributorAuthorization {
+  id               String   @id @default(cuid())
+  siteId           String
+  distributorId    String
+  isAuthorized     Boolean  @default(true)
+  rejectOnOverdue  Boolean  @default(false) // true = Rejet auto, false = Workflow approbation financière
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  site        IndustrialSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  distributor Distributor    @relation(fields: [distributorId], references: [id], onDelete: Cascade)
+
+  @@unique([siteId, distributorId])
+}
+
+model Product {
+  id              String   @id @default(cuid())
+  siteId          String
+  sku             String   @unique
+  sapMaterialCode String   // MATNR (S/4HANA) ou ItemCode (SAP B1)
+  name            String
+  category        String   // Farine, Ciment, Hydrocarbures, etc.
+  unit            String   // VRAC_TONNES | VRAC_LIQUIDE_15C | SACS_PALETTES | CONTENEURS
+  basePriceXof    Float    // Prix unitaire catalogue (FCFA)
+  availableStock  Float    @default(1000)
+  minOrderQty     Float    @default(1)
+  maxOrderQty     Float    @default(500)
+  densityFactor   Float    @default(1.0) // Pour conversion tonnage / litres à 15°C
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  site           IndustrialSite    @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  contractPrices ContractPrice[]
+  quotas         QuotaAllocation[]
+  orders         Order[]
+}
+
+model ContractPrice {
+  id              String   @id @default(cuid())
+  siteId          String
+  distributorId   String
+  productId       String
+  contractPriceXof Float
+  discountPct     Float    @default(0)
+  validFrom       DateTime @default(now())
+  validTo         DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  site        IndustrialSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  distributor Distributor    @relation(fields: [distributorId], references: [id], onDelete: Cascade)
+  product     Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([siteId, distributorId, productId])
+}
+
+// ============================================================================
+// 5. DYNAMIC ALLOCATION ENGINE (DAE) — QUOTAS PÉRIODIQUES
+// ============================================================================
+model QuotaAllocation {
+  id               String   @id @default(cuid())
+  siteId           String
+  distributorId    String
+  productId        String
+  period           String   // DAILY | WEEKLY | MONTHLY
+  allocatedQty     Float
+  reservedQty      Float    @default(0)
+  consumedQty      Float    @default(0)
+  periodStart      DateTime
+  periodEnd        DateTime
+  version          Int      @default(1) // Optimistic locking supplémentaire
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  site        IndustrialSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  distributor Distributor    @relation(fields: [distributorId], references: [id], onDelete: Cascade)
+  product     Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([siteId, distributorId, productId, period])
+}
+
+// ============================================================================
+// 6. ORCHESTRATION DES COMMANDES B2B & BONS D'ENLÈVEMENT (HMAC-SHA256)
+// ============================================================================
+model Order {
+  id                     String   @id @default(cuid())
+  idempotencyKey         String?  @unique
+  orderNumber            String   @unique // ex: SC-2026-0001
+  siteId                 String
+  distributorId          String
+  productId              String
+  createdById            String
+  quantity               Float
+  unit                   String   // VRAC_TONNES | VRAC_LIQUIDE_15C | SACS_PALETTES | CONTENEURS
+  unitPriceXof           Float
+  totalAmountXof         Float
+  status                 String   // PENDING_FINANCIAL_APPROVAL | APPROVED | PICKUP_ISSUED | AT_GATE | LOADED_PGI_POSTED | REJECTED
+  // Contrôle solvabilité SAP synchrone
+  sapErpType             String   // S4HANA | SAP_B1
+  creditCheckPassed      Boolean  @default(false)
+  creditSnapshotJson     String?  // JSON résultat GetBusinessPartnerCreditLimit
+  financialApprovalNote  String?
+  // Intégration SAP Commandes & Sortie Marchandise
+  sapSalesOrderNumber    String?
+  sapMaterialDocNumber   String?
+  sapInvoiceNumber       String?
+  // Logistique déléguée / Transit Safir (Passerelle EDA)
+  delegatedTransport     Boolean  @default(false)
+  deliveryDestination    String?
+  transportEventId       String?
+  transportStatus        String?  // REQUESTED | ASSIGNED
+  // Informations camion pré-déclarées (optionnel)
+  expectedTruckPlate     String?
+  expectedDriverName     String?
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  site        IndustrialSite @relation(fields: [siteId], references: [id])
+  distributor Distributor    @relation(fields: [distributorId], references: [id])
+  product     Product        @relation(fields: [productId], references: [id])
+  createdBy   User           @relation("OrderCreatedBy", fields: [createdById], references: [id])
+  pickupPass  PickupPass?
+  gateCheck   GateValidation?
+}
+
+model PickupPass {
+  id            String   @id @default(cuid())
+  orderId       String   @unique
+  passCode      String   @unique // ex: BE-2026-98412
+  qrPayloadJson String   // Payload JSON complet signé
+  hmacSignature String   // Signature HMAC-SHA256
+  issuedAt      DateTime @default(now())
+  expiresAt     DateTime
+  usedAt        DateTime?
+  status        String   @default("ACTIVE") // ACTIVE | USED | EXPIRED | REVOKED
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================================
+// 7. VALIDATION PHYSIQUE GUÉRITE (PONT-BASCULE / VOLUCOMPTEUR + OFFLINE SYNC)
+// ============================================================================
+model GateValidation {
+  id                   String   @id @default(cuid())
+  idempotencyKey       String?  @unique
+  orderId              String   @unique
+  siteId               String
+  agentId              String
+  truckPlate           String
+  driverName           String
+  driverIdNumber       String
+  weighingMode         String   // WEIGHBRIDGE | FLOWMETER
+  // Pont-bascule (Tonnes)
+  tareWeightTons       Float?
+  grossWeightTons      Float?
+  netWeightTons        Float?
+  // Volucompteur (Litres à 15 °C)
+  measuredVolumeLiters Float?
+  temperatureC         Float?
+  volumeAt15CLiters    Float?
+  // Quantité finale validée & écart
+  validatedQuantity    Float
+  variancePct          Float    @default(0)
+  supervisorOverride   Boolean  @default(false)
+  overrideReason       String?
+  // Support mode déconnecté PWA
+  capturedOffline      Boolean  @default(false)
+  offlineCapturedAt    DateTime?
+  syncedAt             DateTime @default(now())
+  pgiPostedToSap       Boolean  @default(false)
+  notes                String?
+  createdAt            DateTime @default(now())
+
+  order Order          @relation(fields: [orderId], references: [id])
+  site  IndustrialSite @relation(fields: [siteId], references: [id])
+  agent User           @relation(fields: [agentId], references: [id])
+}
+
+// ============================================================================
+// 8. AUDIT SAP BTP INTEGRATION SUITE & SAP EVENT MESH (EDA)
+// ============================================================================
+model SapIntegrationLog {
+  id             String   @id @default(cuid())
+  flowName       String   // GetBusinessPartnerCreditLimit | CreateSalesOrder_In | PostGoodsIssue_Out
+  exchangeMode   String   // SYNC_REST_ODATA | ASYNC_EVENT_MESH | SYNC_WEBHOOK
+  sapErpType     String   // S4HANA | SAP_B1
+  executionMode  String   // MOCK | LIVE
+  endpoint       String
+  status         String   // SUCCESS | FAILED | FALLBACK_APPROVAL
+  latencyMs      Int
+  correlationId  String
+  requestJson    String
+  responseJson   String
+  replayCount    Int      @default(0)
+  createdAt      DateTime @default(now())
+}
+
+model EventMeshMessage {
+  id          String   @id @default(cuid())
+  topic       String   // CreateSalesOrder_In | SafirCommerce.Order.TransportRequired
+  eventType   String
+  source      String   @default("safir-commerce")
+  status      String   @default("PUBLISHED") // PUBLISHED | CONSUMED | FAILED
+  payloadJson String
+  publishedAt DateTime @default(now())
+}

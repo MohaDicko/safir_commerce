@@ -1,0 +1,45 @@
+# Manifeste SAP BTP Kyma Runtime (Kubernetes) — Safir Commerce Core API
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: safir-commerce-api
+  namespace: safir-commerce
+  labels:
+    app: safir-commerce-api
+    framework: safir-connect
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: safir-commerce-api
+  template:
+    metadata:
+      labels:
+        app: safir-commerce-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/safir-connect/safir-commerce-api:1.0.0
+          ports:
+            - containerPort: 4000
+          envFrom:
+            - secretRef:
+                name: safir-commerce-sap-secrets
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: safir-commerce-api
+  namespace: safir-commerce
+spec:
+  selector:
+    app: safir-commerce-api
+  ports:
+    - port: 80
+      targetPort: 4000

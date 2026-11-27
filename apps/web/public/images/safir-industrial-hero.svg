@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" fill="none" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0%" stop-color="#071a2f"/>
+      <stop offset="52%" stop-color="#0d3157"/>
+      <stop offset="82%" stop-color="#194a73"/>
+      <stop offset="100%" stop-color="#2c5364"/>
+    </linearGradient>
+    <radialGradient id="dawn" cx="76%" cy="62%" r="48%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#d97706" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#0a2540" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="siloSteel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#112b46"/>
+      <stop offset="35%" stop-color="#1f466d"/>
+      <stop offset="68%" stop-color="#2e5e8a"/>
+      <stop offset="100%" stop-color="#0c2036"/>
+    </linearGradient>
+    <linearGradient id="siloLit" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#163554"/>
+      <stop offset="55%" stop-color="#28557d"/>
+      <stop offset="88%" stop-color="#8b6f47"/>
+      <stop offset="100%" stop-color="#102840"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#081a2d"/>
+      <stop offset="100%" stop-color="#040e1a"/>
+    </linearGradient>
+    <pattern id="archGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#ffffff" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Fond ciel & aube Sahel -->
+  <rect width="900" height="1200" fill="url(#sky)"/>
+  <rect width="900" height="1200" fill="url(#dawn)"/>
+  <rect width="900" height="1200" fill="url(#archGrid)"/>
+
+  <!-- Lignes architecturales fines -->
+  <line x1="0" y1="760" x2="900" y2="760" stroke="#f59e0b" stroke-opacity="0.22" stroke-width="1"/>
+  <line x1="88" y1="0" x2="88" y2="1200" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+  <line x1="812" y1="0" x2="812" y2="1200" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1"/>
+
+  <!-- Silos industriels arrière-plan (Minoterie / Cimenterie) -->
+  <g opacity="0.72">
+    <rect x="115" y="455" width="96" height="315" fill="url(#siloSteel)"/>
+    <ellipse cx="163" cy="455" rx="48" ry="11" fill="#2c5c88"/>
+    <rect x="218" y="425" width="96" height="345" fill="url(#siloSteel)"/>
+    <ellipse cx="266" cy="425" rx="48" ry="11" fill="#326694"/>
+    <rect x="321" y="440" width="96" height="330" fill="url(#siloSteel)"/>
+    <ellipse cx="369" cy="440" rx="48" ry="11" fill="#2e608d"/>
+  </g>
+
+  <!-- Passerelle convoyeuse haute -->
+  <rect x="90" y="405" width="520" height="22" fill="#0d2640" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="1"/>
+  <path d="M110 405 L130 427 M150 405 L170 427 M190 405 L210 427 M230 405 L250 427 M270 405 L290 427 M310 405 L330 427 M350 405 L370 427 M390 405 L410 427 M430 405 L450 427 M470 405 L490 427 M510 405 L530 427 M550 405 L570 427" stroke="#7dd3fc" stroke-opacity="0.18" stroke-width="1"/>
+
+  <!-- Silos principaux premier plan avec reflet aube ambre -->
+  <g>
+    <rect x="442" y="340" width="124" height="430" fill="url(#siloLit)"/>
+    <ellipse cx="504" cy="340" rx="62" ry="14" fill="#3a71a1"/>
+    <path d="M442 420 H566 M442 500 H566 M442 580 H566 M442 660 H566" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+
+    <rect x="578" y="375" width="124" height="395" fill="url(#siloLit)"/>
+    <ellipse cx="640" cy="375" rx="62" ry="14" fill="#3c74a4"/>
+    <path d="M578 455 H702 M578 535 H702 M578 615 H702 M578 695 H702" stroke="#ffffff" stroke-opacity="0.09" stroke-width="1"/>
+
+    <!-- Tour d'élévation & chargement -->
+    <rect x="714" y="310" width="84" height="460" fill="#0d2642" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1"/>
+    <rect x="730" y="336" width="52" height="14" rx="2" fill="#f59e0b" fill-opacity="0.72"/>
+    <rect x="730" y="366" width="52" height="8" rx="1" fill="#38bdf8" fill-opacity="0.25"/>
+    <rect x="730" y="386" width="52" height="8" rx="1" fill="#38bdf8" fill-opacity="0.25"/>
+  </g>
+
+  <!-- Cuves dépôt pétrolier à gauche -->
+  <g>
+    <rect x="64" y="610" width="196" height="160" rx="4" fill="#133252" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1"/>
+    <rect x="64" y="610" width="196" height="10" fill="#2c5c88"/>
+    <rect x="278" y="638" width="150" height="132" rx="4" fill="#102a46" stroke="#ffffff" stroke-opacity="0.1" stroke-width="1"/>
+    <rect x="278" y="638" width="150" height="8" fill="#285680"/>
+  </g>
+
+  <!-- Sol / Piste Pont-Bascule -->
+  <rect x="0" y="768" width="900" height="432" fill="url(#ground)"/>
+
+  <!-- Marquage piste guérite en perspective -->
+  <path d="M 380 768 L 190 1200" stroke="#f59e0b" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="14 10"/>
+  <path d="M 520 768 L 710 1200" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="1.5"/>
+  <path d="M 450 768 L 450 1200" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" stroke-dasharray="8 12"/>
+
+  <!-- Balises lumineuses piste -->
+  <circle cx="380" cy="768" r="4" fill="#f59e0b"/>
+  <circle cx="520" cy="768" r="4" fill="#38bdf8"/>
+</svg>

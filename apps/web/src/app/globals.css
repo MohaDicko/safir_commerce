@@ -1,0 +1,350 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+
+  --color-background: var(--tdm-bg);
+  --color-foreground: var(--tdm-text);
+  --color-card: var(--tdm-surface);
+  --color-card-foreground: var(--tdm-text);
+  --color-popover: var(--tdm-surface);
+  --color-popover-foreground: var(--tdm-text);
+  --color-primary: var(--tdm-blue);
+  --color-primary-foreground: #ffffff;
+  --color-secondary: var(--tdm-surface-muted);
+  --color-secondary-foreground: var(--tdm-text);
+  --color-muted: var(--tdm-surface-muted);
+  --color-muted-foreground: var(--tdm-muted);
+  --color-accent: #eef4fc;
+  --color-accent-foreground: var(--tdm-navy);
+  --color-destructive: #dc2626;
+  --color-destructive-foreground: #ffffff;
+  --color-border: var(--tdm-border);
+  --color-input: var(--tdm-border);
+  --color-ring: var(--tdm-blue);
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+}
+
+/* ===== Charte Tandem Exacte (tandem.safirconsulting.net) — Contrastes WCAG AA ===== */
+:root,
+html[data-theme='light'] {
+  --tdm-navy: #0a1f44;
+  --tdm-navy-deep: #06152e;
+  --tdm-blue: #0072ce;
+  --tdm-blue-glow: rgba(0, 114, 206, 0.22);
+  --tdm-blue-dark: #00569e;
+  --tdm-orange: #f37021;
+  --tdm-orange-glow: rgba(243, 112, 33, 0.25);
+  --tdm-bg: #f5f8fc;
+  --tdm-surface: #ffffff;
+  --tdm-surface-muted: #edf2f9;
+  --tdm-surface-elevated: #ffffff;
+  --tdm-border: #d4e0f0;
+  --tdm-border-subtle: #e3ebf6;
+  --tdm-text: #0b192e;
+  --tdm-muted: #485c7b;
+  --tdm-text-muted: #485c7b;
+  --tdm-shadow: 0 4px 20px -2px rgba(10, 31, 68, 0.06), 0 2px 6px -1px rgba(10, 31, 68, 0.04);
+  --tdm-shadow-lg: 0 12px 32px -4px rgba(10, 31, 68, 0.10), 0 4px 12px -2px rgba(10, 31, 68, 0.05);
+}
+
+html[data-theme='dark'] {
+  --tdm-navy: #0a1f44;
+  --tdm-navy-deep: #040d1c;
+  --tdm-blue: #3898ff;
+  --tdm-blue-glow: rgba(56, 152, 255, 0.28);
+  --tdm-blue-dark: #1272dc;
+  --tdm-orange: #f37021;
+  --tdm-orange-glow: rgba(243, 112, 33, 0.35);
+  --tdm-bg: #061124;
+  --tdm-surface: #0b1a36;
+  --tdm-surface-muted: #0f2347;
+  --tdm-surface-elevated: #112852;
+  --tdm-border: #183362;
+  --tdm-border-subtle: #142a50;
+  --tdm-text: #f1f5fa;
+  --tdm-muted: #9bb0cf;
+  --tdm-text-muted: #9bb0cf;
+  --tdm-shadow: 0 8px 24px -2px rgba(0, 0, 0, 0.45);
+  --tdm-shadow-lg: 0 16px 40px -4px rgba(0, 0, 0, 0.60);
+}
+
+@layer base {
+  * {
+    border-color: var(--tdm-border);
+  }
+  html,
+  body,
+  button,
+  input,
+  select,
+  textarea,
+  kbd {
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  }
+  body {
+    background-color: var(--tdm-bg);
+    color: var(--tdm-text);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    caret-color: var(--tdm-blue);
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background-color: rgba(18, 96, 236, 0.18);
+    color: var(--tdm-text);
+  }
+  html[data-theme='dark'] ::selection {
+    background-color: rgba(247, 147, 30, 0.28);
+    color: #ffffff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--tdm-blue);
+    outline-offset: 2px;
+  }
+}
+
+/* Custom Scrollbars aligned to Tandem Palette */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(79, 96, 122, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(18, 96, 236, 0.45);
+}
+
+.tabular-nums,
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Exact Tandem Sidebar Gradient & Active Link Bar */
+.tdm-sidebar-gradient {
+  background: linear-gradient(180deg, #0c2350 0%, #0a1f44 55%, #081833 100%);
+  box-shadow: 2px 0 16px rgba(6, 20, 47, 0.18);
+}
+
+.tdm-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.58rem 0.75rem;
+  border-radius: 10px;
+  color: #d4e0f2;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: background 150ms ease, color 150ms ease;
+  cursor: pointer;
+}
+.tdm-nav-link:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.tdm-nav-link-active {
+  color: #ffffff !important;
+  background: rgba(18, 96, 236, 0.34) !important;
+  font-weight: 600 !important;
+}
+.tdm-nav-link-active::before {
+  content: '';
+  position: absolute;
+  left: -0.75rem;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--tdm-orange);
+}
+
+/* Exact Tandem Frosted Topbar */
+.tdm-topbar-glass {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(1.4) blur(8px);
+  border-bottom: 1px solid var(--tdm-border);
+}
+html[data-theme='dark'] .tdm-topbar-glass {
+  background: rgba(13, 31, 61, 0.92);
+}
+
+/* Tandem Cards */
+.horizon-card,
+.tdm-card {
+  background-color: var(--tdm-surface);
+  border: 1px solid var(--tdm-border);
+  border-radius: 16px;
+  box-shadow: var(--tdm-shadow);
+  position: relative;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease, border-color 180ms ease, background-color 200ms ease;
+}
+
+.tdm-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--tdm-shadow-lg);
+  border-color: rgba(0, 114, 206, 0.35);
+}
+
+/* Industrial High-Tech Grid Pattern */
+.industrial-grid-bg {
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+}
+
+/* Glass Cockpit Card */
+.tdm-glass-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid var(--tdm-border);
+  border-radius: 18px;
+  box-shadow: var(--tdm-shadow);
+}
+html[data-theme='dark'] .tdm-glass-card {
+  background: rgba(11, 26, 54, 0.85);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* Electronic LCD / Pont-Bascule Readout */
+.lcd-terminal-display {
+  background: #050c18;
+  border: 1.5px solid #142a50;
+  border-radius: 12px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+  font-family: var(--font-mono), monospace;
+}
+
+/* Glowing Pulsing Status Dots */
+.pulse-dot {
+  position: relative;
+  display: inline-flex;
+  border-radius: 9999px;
+}
+.pulse-dot::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  background: inherit;
+  opacity: 0.45;
+  animation: pulsePing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes pulsePing {
+  75%, 100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* Signature Orange Corner Ribbon */
+.tdm-orange-corner {
+  position: relative;
+  overflow: hidden;
+}
+.tdm-orange-corner::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 54px;
+  height: 54px;
+  background: linear-gradient(135deg, #ffa43a 0%, #f7931e 100%);
+  clip-path: polygon(18% 0, 100% 0, 100% 82%);
+  pointer-events: none;
+}
+
+/* Tandem Pill Controls */
+.tdm-pill-btn {
+  background: var(--tdm-surface);
+  color: var(--tdm-text);
+  border: 1px solid var(--tdm-border);
+  border-radius: 9999px;
+  box-shadow: 0 4px 14px rgba(10, 31, 68, 0.07);
+  transition: all 150ms ease;
+  cursor: pointer;
+}
+.tdm-pill-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(10, 31, 68, 0.11);
+}
+
+/* Tandem Inputs (40px height, 10px radius, #1260EC focus ring) */
+.horizon-input {
+  width: 100%;
+  min-height: 40px;
+  background: var(--tdm-surface);
+  border: 1px solid var(--tdm-border);
+  border-radius: 10px;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--tdm-text);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.horizon-input:focus {
+  outline: none;
+  border-color: var(--tdm-blue);
+  box-shadow: 0 0 0 3px rgba(18, 96, 236, 0.15);
+}
+
+/* Dark mode utility adjustments */
+html[data-theme='dark'] .bg-white {
+  background-color: var(--tdm-surface) !important;
+}
+html[data-theme='dark'] .bg-slate-50,
+html[data-theme='dark'] .bg-slate-50\/80,
+html[data-theme='dark'] .bg-slate-50\/70,
+html[data-theme='dark'] .bg-slate-100 {
+  background-color: var(--tdm-surface-muted) !important;
+}
+html[data-theme='dark'] .text-slate-900,
+html[data-theme='dark'] .text-slate-800,
+html[data-theme='dark'] .text-\[\#0A1F44\],
+html[data-theme='dark'] .text-\[\#0a2540\] {
+  color: #f8fafc !important;
+}
+html[data-theme='dark'] .text-slate-700,
+html[data-theme='dark'] .text-slate-600,
+html[data-theme='dark'] .text-slate-500 {
+  color: #a8bad6 !important;
+}
+html[data-theme='dark'] .border-slate-200,
+html[data-theme='dark'] .border-slate-100,
+html[data-theme='dark'] .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--tdm-border) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

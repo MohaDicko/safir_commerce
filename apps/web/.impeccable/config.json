@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-11-27T10:43:22.276Z",
+        "reason": "user confirmed: Plus Jakarta Sans is pinned by the Tandem design system shared with Safir Transport"
+      }
+    ]
+  }
+}
